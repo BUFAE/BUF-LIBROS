@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUFÆ | Biblioteca práctica de IA</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0d12;
+      color: #f3f4f6;
+    }
+    .cover-fallback {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+    .modal-backdrop {
+      background-color: rgba(5, 7, 11, 0.82);
+      backdrop-filter: blur(6px);
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d12]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/30">
+          <i data-lucide="book-open" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white">BUFÆ</span>
+          <p class="text-xs text-slate-400">Libros prácticos de inteligencia artificial</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-saved-filter"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/40 hover:bg-white/10"
+        >
+          <i data-lucide="bookmark" class="h-3.5 w-3.5 text-amber-400"></i>
+          <span>Guardados</span>
+          <span id="saved-count" class="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">0</span>
+        </button>
+        <button
+          id="btn-share"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-white/25 hover:bg-white/10"
+          aria-label="Copiar enlace del catálogo"
+        >
+          <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Compartir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+    <section class="mb-8">
+      <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+        Guías prácticas para trabajar con IA desde hoy
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        Empieza con el manual gratuito de ingeniería de prompts y revisa los libros seleccionados en Hotmart según lo que quieras aplicar primero.
+      </p>
+    </section>
+
+    <section class="mb-10 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 via-[#121824] to-[#121824] p-5 shadow-lg sm:p-6">
+      <div class="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
+            <i data-lucide="gift" class="h-3.5 w-3.5"></i>
+            <span>Descarga gratuita (229 páginas)</span>
+          </div>
+          <h2 class="text-xl font-bold text-white sm:text-2xl">
+            Ingeniería de Prompts: Guía práctica para dominar la IA
+          </h2>
+          <p class="max-w-2xl text-sm leading-relaxed text-slate-300">
+            Manual escrito por Óscar del Carpio con reglas claras, ejemplos y plantillas listas para copiar en las versiones gratuitas de ChatGPT, DeepSeek, Claude y Gemini.
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col">
+          <a
+            href="https://drive.google.com/file/d/1djylWEiI1jA2xzieXWYuLMLFT9lsjtND/view?usp=drivesdk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+          >
+            <i data-lucide="file-text" class="h-4 w-4"></i>
+            <span>Abrir manual gratis</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div id="category-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar libros por tema"></div>
+
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar libro o tema..."
+          class="w-full rounded-xl border border-white/10 bg-[#141821] py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 outline-none transition focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20"
+        />
+      </div>
+    </section>
+
+    <div class="mb-4 flex items-center justify-between text-xs text-slate-400">
+      <p id="results-summary">Mostrando 9 libros disponibles</p>
+      <button
+        id="btn-reset-filters"
+        type="button"
+        class="hidden font-medium text-amber-400 hover:text-amber-300"
+      >
+        Ver todos los libros
+      </button>
+    </div>
+
+    <section id="books-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></section>
+
+    <section id="empty-state" class="hidden rounded-2xl border border-white/10 bg-[#141821] px-6 py-12 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-slate-400">
+        <i data-lucide="book-x" class="h-6 w-6"></i>
+      </div>
+      <h3 class="text-base font-semibold text-white">No hay libros que coincidan con ese filtro</h3>
+      <p class="mt-1 text-sm text-slate-400">Prueba con otra palabra o vuelve a mostrar el catálogo completo.</p>
+      <button
+        id="btn-empty-reset"
+        type="button"
+        class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+      >
+        Mostrar todos
+      </button>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 bg-[#090b10]">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:px-6">
+      <p>BUFÆ. Selección independiente de libros digitales en español.</p>
+      <p>Los pagos y la entrega inmediata se procesan de forma segura a través de Hotmart.</p>
+    </div>
+  </footer>
+
+  <div
+    id="book-modal"
+    class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/15 bg-[#141821] p-5 shadow-2xl sm:p-6">
+      <button
+        id="modal-close"
+        type="button"
+        class="absolute right-4 top-4 rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+        aria-label="Cerrar detalles"
+      >
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+
+      <div class="flex flex-col gap-4 sm:flex-row">
+        <div class="cover-fallback h-44 w-full shrink-0 overflow-hidden rounded-xl border border-white/10 sm:h-40 sm:w-32">
+          <img id="modal-cover" src="" alt="" class="h-full w-full object-cover" />
+        </div>
+        <div class="pr-6">
+          <span id="modal-category" class="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300"></span>
+          <h3 id="modal-title" class="mt-2 text-lg font-bold leading-snug text-white"></h3>
+          <p id="modal-author" class="mt-1 text-xs text-slate-400"></p>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <span id="modal-price" class="text-base font-extrabold text-amber-400"></span>
+            <span id="modal-rating" class="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-200"></span>
+          </div>
+        </div>
+      </div>
+
+      <p id="modal-description" class="mt-5 text-sm leading-relaxed text-slate-300"></p>
+
+      <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+        <a
+          id="modal-buy-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+        >
+          <span>Ver libro en Hotmart</span>
+          <i data-lucide="external-link" class="h-4 w-4"></i>
+        </a>
+        <button
+          id="modal-save-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
+        >
+          <i data-lucide="bookmark" class="h-4 w-4"></i>
+          <span id="modal-save-label">Guardar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl border border-white/15 bg-[#1b2230] px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-xl transition duration-200"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    const BOOKS = [
+      {
+        id: 'como-usar-ia-ganar-dinero',
+        title: 'Cómo Usar la Inteligencia Artificial para Ganar Dinero',
+        author: 'Jhuvel Mejía',
+        category: 'Empezar desde cero',
+        price: 'S/ 57',
+        rating: 'Guía destacada',
+        hotlink: 'https://go.hotmart.com/S109174903Y',
+        cover: 'https://static-media.hotmart.com/fbh0SerHMBPhxiENWrFTc1l954c=/300x300/smart/filters:format(webp):background_color(white)/hotmart/product_pictures/bc78312a-c27d-4f11-aecd-1d62366bea99/ia_cover_600x600.png',
+        summary: 'Método ordenado en tres capítulos: fundamentos de la IA, configuración de ChatGPT como asistente de negocios y creación de sistemas digitales sin programar.',
+        details: 'Guía práctica en español dividida en tres bloques: qué es la inteligencia artificial y cómo se aplica a proyectos rentables, cómo configurar ChatGPT como asistente de negocios con prompts que producen resultados útiles y cómo pasar de vender solo horas a construir sistemas simples.'
+      },
+      {
+        id: 'gana-dinero-ia-casa',
+        title: 'Gana Dinero con Inteligencia Artificial desde Casa',
+        author: 'Yesica Casco',
+        category: 'Empezar desde cero',
+        price: '6,99 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/X109212542L',
+        cover: 'https://static-media.hotmart.com/Rn7rJ1pRbymBZJZidfIUsObxVas=/filters:background_color(white)/hotmart/product_pictures/aa171b39-82f4-4dfc-8041-4437759e5fb8/BlueAndWhiteModernResponsiveWebsiteDevelopmentServicesInstagramPost.png',
+        summary: 'Ruta paso a paso sin tecnicismos con herramientas gratuitas como ChatGPT y Canva para crear productos digitales y ofrecer servicios.',
+        details: 'Guía diseñada para principiantes que quieren empezar desde casa usando herramientas gratuitas. Incluye prompts listos para crear ebooks, planners, contenido para redes sociales y servicios freelance sin inversión inicial alta.'
+      },
+      {
+        id: 'ai-money-blueprint',
+        title: 'AI Money Blueprint: 7 Formas de Ganar Dinero con Inteligencia Artificial',
+        author: 'Diego',
+        category: 'Empezar desde cero',
+        price: '16,99 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/G109212643P',
+        cover: 'https://static-media.hotmart.com/ncg7R9KiL298fvaNVYzyNEhuuuI=/filters:background_color(white)/hotmart/product_pictures/5bb5ac60-a3eb-4212-8f9a-42cdb66e9001/Libro.jpg',
+        summary: 'Plan práctico de 7 días con 7 caminos concretos para detectar oportunidades y monetizar habilidades usando plataformas de IA.',
+        details: 'Libro práctico enfocado en pasar rápido a la acción durante una semana. Presenta siete maneras reales de aplicar inteligencia artificial para monetizar conocimientos y servicios digitales partiendo desde cero.'
+      },
+      {
+        id: 'guia-ia-freelancers',
+        title: 'Guía IA para freelancers, aprende a dominarla y potencia tu negocio',
+        author: 'jairoamaya',
+        category: 'Freelance y servicios',
+        price: '39.900 COP',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/H109212669Y',
+        cover: 'https://static-media.hotmart.com/A1Jg3z3fnisHMTGGYVScQrzdpg8=/filters:background_color(white)/hotmart/product_pictures/53c0f964-98ee-4a16-9a0d-75b6b8334a7a/GuiaIAparafreelancers.png',
+        summary: 'Hoja de ruta para trabajadores independientes con marcos de prompts y un bono de 90 plantillas para cotizaciones y clientes.',
+        details: 'Manual práctico para freelancers sin experiencia previa en IA. Reúne marcos para diseñar instrucciones propias, herramientas visuales gratuitas, glosario simple y un bono descargable con 90 prompts orientados a propuestas comerciales, clientes internacionales y gestión diaria.'
+      },
+      {
+        id: 'tiktok-marketing-secrets-ia',
+        title: 'Tiktok Marketing Secrets: El Secreto de la Inteligencia Artificial en Tiktok',
+        author: 'Dany Marketer',
+        category: 'Redes y ventas',
+        price: '5,99 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/I109212704I',
+        cover: 'https://static-media.hotmart.com/Dhtn0Q33h8uqEEUfYg2Yezl2GAg=/filters:background_color(white)/hotmart/product_pictures/e95279ef-886c-4296-8c12-61d1e9a41a2e/Disenosintitulo.png',
+        summary: 'Guía orientada a creadores y afiliados para usar IA en TikTok, estructurar videos con mayor alcance y redactar textos que vendan.',
+        details: 'Libro paso a paso pensado para afiliados y creadores de contenido. Muestra cómo apoyarse en inteligencia artificial para planificar videos cortos en TikTok, mejorar la retención y escribir llamados a la acción claros.'
+      },
+      {
+        id: 'poder-chatgpt-impulsar-ventas',
+        title: 'EL PODER DE CHAT GPT PARA IMPULSAR TUS VENTAS',
+        author: 'Jose Amado Freigeiro Benites',
+        category: 'Redes y ventas',
+        price: '19,99 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/C109212861M?dp=1',
+        cover: 'https://static-media.hotmart.com/FMLbhK417sY3Xlc00RLYVC0Gijs=/filters:background_color(white)/hotmart/product_pictures/14b13c82-9030-400c-90dd-d69a5b12db61/BlueandPinkSoftMagazineCoverMockupInstagramPost.png',
+        summary: 'Manual práctico para escribir prompts enfocados en conversaciones con clientes, captación de prospectos y cierre de ventas con ChatGPT.',
+        details: 'El libro "Chatea para Vender: El Poder de Chat GPT para Impulsar tus Ventas" muestra cómo usar prompts efectivos en ChatGPT para responder a clientes, generar prospectos y aumentar ventas ahorrando tiempo.'
+      },
+      {
+        id: 'como-ganar-dinero-con-ia',
+        title: 'COMO GANAR DINERO CON IA',
+        author: 'John Schweitz',
+        category: 'Empezar desde cero',
+        price: '19,00 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/R109212878U',
+        cover: 'https://static-media.hotmart.com/3wvqpEwRm0jf_xes5NlOO-9jyzQ=/filters:background_color(white)/hotmart/product_pictures/5c56dd87-dd46-46cb-b9e9-496028300178/ebook_optimized.png',
+        summary: 'Seis estrategias para trabajar con herramientas como ChatGPT, ElevenLabs y Pictory creando ebooks, videos sin salir en cámara y servicios.',
+        details: 'Guía con seis rutas prácticas para monetizar usando herramientas de inteligencia artificial sin experiencia técnica. Incluye creación de ebooks y cursos, canales en redes sociales sin aparecer en cámara, servicios automatizados y un pack adicional de recursos.'
+      },
+      {
+        id: 'conoce-alma-negocio-ia',
+        title: 'Conoce el alma de tu negocio con ayuda de la IA',
+        author: 'MARA ISABEL VILLA MEDINA',
+        category: 'Redes y ventas',
+        price: '57,00 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/S109212920S',
+        cover: 'https://static-media.hotmart.com/sP8qYfltWNZem17WaapD1_FzDvQ=/filters:background_color(white)/hotmart/product_pictures/dabfa7e1-bb90-4140-a472-4c7c6de42a79/1.png',
+        summary: 'Guía para emprendedores sobre investigación de mercado, análisis de competencia, perfil del cliente ideal e identidad de marca con IA.',
+        details: 'Manual completo orientado a dueños de negocio y emprendedores. Cubre detección de nichos rentables, análisis de competencia, definición del comprador ideal, recorrido del cliente y diseño de marca apoyándose en inteligencia artificial.'
+      },
+      {
+        id: 'mas-10000-prompts-chatgpt',
+        title: '+10.000 Prompts para ChatGPT',
+        author: 'Digital Brave Heart',
+        category: 'Freelance y servicios',
+        price: '9,90 USD',
+        rating: '5.0 en Hotmart',
+        hotlink: 'https://go.hotmart.com/I109213247T',
+        cover: 'https://static-media.hotmart.com/tX43ohliqQxEgRCNubf0yukqUqg=/filters:background_color(white)/hotmart/product_pictures/3c896021-d0b2-49c4-85e7-71b64258c663/WhatsAppImage20240113at141107.jpeg',
+        summary: 'Biblioteca de más de 10.000 prompts listos para copiar en marketing, ventas, agencias, asistencia virtual y atención al cliente.',
+        details: 'Colección organizada de más de 10.000 instrucciones listas para usar en ChatGPT distribuidas por áreas como marketing, ventas, agencias, startups, asistencia virtual, atención al cliente, desarrollo web y productividad.'
+      }
+    ];
+
+    const CATEGORIES = ['Todos', 'Empezar desde cero', 'Freelance y servicios', 'Redes y ventas'];
+
+    const state = {
+      activeCategory: 'Todos',
+      searchQuery: '',
+      savedIds: loadSavedIds(),
+      selectedBookId: null
+    };
+
+    function loadSavedIds() {
+      try {
+        const raw = localStorage.getItem('bufae_saved_books');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistSavedIds() {
+      try {
+        localStorage.setItem('bufae_saved_books', JSON.stringify(state.savedIds));
+      } catch (e) {
+        // Ignorar si el almacenamiento local no está disponible
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getFilteredBooks() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return BOOKS.filter((book) => {
+        if (state.activeCategory === 'Guardados') {
+          if (!state.savedIds.includes(book.id)) return false;
+        } else if (state.activeCategory !== 'Todos' && book.category !== state.activeCategory) {
+          return false;
+        }
+        if (!q) return true;
+        const haystack = `${book.title} ${book.author} ${book.category} ${book.summary} ${book.details}`.toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function toggleSave(bookId) {
+      const exists = state.savedIds.includes(bookId);
+      if (exists) {
+        state.savedIds = state.savedIds.filter((id) => id !== bookId);
+        showToast('Quitado de tus guardados');
+      } else {
+        state.savedIds = [...state.savedIds, bookId];
+        showToast('Libro guardado en tu lista');
+      }
+      persistSavedIds();
+      render();
+      if (state.selectedBookId === bookId) {
+        updateModalSaveButton(bookId);
+      }
+    }
+
+    function openModal(bookId) {
+      const book = BOOKS.find((b) => b.id === bookId);
+      if (!book) return;
+      state.selectedBookId = bookId;
+
+      const modal = document.getElementById('book-modal');
+      const coverEl = document.getElementById('modal-cover');
+      coverEl.src = book.cover;
+      coverEl.alt = `Portada de ${book.title}`;
+      coverEl.onerror = function () {
+        this.style.display = 'none';
+      };
+      coverEl.style.display = 'block';
+
+      document.getElementById('modal-category').textContent = book.category;
+      document.getElementById('modal-title').textContent = book.title;
+      document.getElementById('modal-author').textContent = `Autor: ${book.author}`;
+      document.getElementById('modal-price').textContent = book.price;
+      document.getElementById('modal-rating').textContent = book.rating;
+      document.getElementById('modal-description').textContent = book.details;
+      document.getElementById('modal-buy-link').href = book.hotlink;
+      updateModalSaveButton(bookId);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateModalSaveButton(bookId) {
+      const isSaved = state.savedIds.includes(bookId);
+      const label = document.getElementById('modal-save-label');
+      const btn = document.getElementById('modal-save-btn');
+      label.textContent = isSaved ? 'Guardado' : 'Guardar';
+      if (isSaved) {
+        btn.classList.add('border-amber-400/50', 'text-amber-300');
+      } else {
+        btn.classList.remove('border-amber-400/50', 'text-amber-300');
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('book-modal');
+      state.selectedBookId = null;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const active = state.activeCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-xl border border-white/10 bg-[#141821] px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-white/25 hover:text-white';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          state.activeCategory = cat;
+          render();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBooks() {
+      const grid = document.getElementById('books-grid');
+      const empty = document.getElementById('empty-state');
+      const summary = document.getElementById('results-summary');
+      const resetBtn = document.getElementById('btn-reset-filters');
+      const filtered = getFilteredBooks();
+
+      const hasFilter = state.activeCategory !== 'Todos' || state.searchQuery.trim() !== '';
+      resetBtn.classList.toggle('hidden', !hasFilter);
+
+      summary.textContent = filtered.length === 1
+        ? 'Mostrando 1 libro disponible'
+        : `Mostrando ${filtered.length} libros disponibles`;
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach((book) => {
+        const isSaved = state.savedIds.includes(book.id);
+        const card = document.createElement('article');
+        card.className = 'group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141821] transition hover:border-amber-400/40';
+
+        card.innerHTML = `
+          <div class="cover-fallback relative aspect-[4/3] w-full overflow-hidden border-b border-white/10">
+            <img
+              src="${book.cover}"
+              alt="Portada de ${book.title}"
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <span class="absolute left-3 top-3 rounded-lg bg-[#0b0d12]/85 px-2.5 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-sm">
+              ${book.category}
+            </span>
+            <button
+              type="button"
+              data-action="save"
+              data-id="${book.id}"
+              aria-label="${isSaved ? 'Quitar de guardados' : 'Guardar libro'}"
+              class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-[#0b0d12]/80 backdrop-blur-sm transition hover:border-amber-400/60 ${isSaved ? 'text-amber-400' : 'text-slate-300'}"
+            >
+              <i data-lucide="bookmark" class="h-4 w-4 ${isSaved ? 'fill-amber-400' : ''}"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-1 flex-col p-4 sm:p-5">
+            <div class="mb-2 flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-slate-400">${book.author}</span>
+              <span class="rounded-md bg-white/5 px-2 py-0.5 font-medium text-slate-200">${book.rating}</span>
+            </div>
+
+            <h3 class="text-base font-bold leading-snug text-white">
+              ${book.title}
+            </h3>
+
+            <p class="line-clamp-3 mt-2 flex-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+              ${book.summary}
+            </p>
+
+            <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3.5">
+              <div>
+                <span class="block text-[11px] text-slate-400">Precio en Hotmart</span>
+                <span class="text-base font-extrabold text-amber-400">${book.price}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-action="details"
+                  data-id="${book.id}"
+                  class="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                >
+                  Detalles
+                </button>
+                <a
+                  href="${book.hotlink}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+                >
+                  <span>Ver libro</span>
+                  <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const img = card.querySelector('img');
+        img.addEventListener('error', () => {
+          img.style.display = 'none';
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderHeaderState() {
+      const savedCount = document.getElementById('saved-count');
+      const savedBtn = document.getElementById('btn-saved-filter');
+      savedCount.textContent = String(state.savedIds.length);
+      const isSavedView = state.activeCategory === 'Guardados';
+      if (isSavedView) {
+        savedBtn.classList.add('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+      } else {
+        savedBtn.classList.remove('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+      }
+    }
+
+    function render() {
+      renderHeaderState();
+      renderCategoryTabs();
+      renderBooks();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('books-grid').addEventListener('click', (event) => {
+      const target = event.target.closest('button[data-action]');
+      if (!target) return;
+      const action = target.getAttribute('data-action');
+      const id = target.getAttribute('data-id');
+      if (action === 'save') toggleSave(id);
+      if (action === 'details') openModal(id);
+    });
+
+    document.getElementById('search-input').addEventListener('input', (event) => {
+      state.searchQuery = event.target.value;
+      render();
+    });
+
+    document.getElementById('btn-saved-filter').addEventListener('click', () => {
+      state.activeCategory = state.activeCategory === 'Guardados' ? 'Todos' : 'Guardados';
+      render();
+    });
+
+    function resetFilters() {
+      state.activeCategory = 'Todos';
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      render();
+    }
+
+    document.getElementById('btn-reset-filters').addEventListener('click', resetFilters);
+    document.getElementById('btn-empty-reset').addEventListener('click', resetFilters);
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('book-modal').addEventListener('click', (event) => {
+      if (event.target.id === 'book-modal') closeModal();
+    });
+    document.getElementById('modal-save-btn').addEventListener('click', () => {
+      if (state.selectedBookId) toggleSave(state.selectedBookId);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.selectedBookId) closeModal();
+    });
+
+    document.getElementById('btn-share').addEventListener('click', () => {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast('Enlace copiado'))
+          .catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const input = document.createElement('textarea');
+      input.value = text;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('Enlace copiado');
+      } catch (e) {
+        showToast('Copia el enlace desde tu navegador');
+      }
+      document.body.removeChild(input);
+    }
+
+    render();
+  </script>
+</body>
+</html>
